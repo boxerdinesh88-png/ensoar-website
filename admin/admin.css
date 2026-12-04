@@ -507,3 +507,6 @@ body { background: #f4f6fb; -webkit-font-smoothing: antialiased; }
 .btn-whatsapp { background: #25d366; border-color: #25d366; color: #fff; }
 .btn-whatsapp:hover { background: #1ebe5a; border-color: #1ebe5a; color: #fff; text-decoration: none; }
 .new-login .note { margin: 14px 0 0; }
+.bank-field { position: relative; display: block; }
+.bank-field .fa { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.bank-field input { padding-left: 36px; }

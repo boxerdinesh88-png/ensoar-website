@@ -59,7 +59,7 @@ if (!$me) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Employee Portal | Ensoar Pvt. Ltd.</title>
 <link rel="icon" type="image/png" href="../img/favicon.png"><link rel="stylesheet" href="../fonts/font-awesome/css/font-awesome.min.css">
-<link rel="stylesheet" href="../admin/admin.css"></head>
+<link rel="stylesheet" href="../admin/admin.css?v=2"></head>
 <body class="auth">
 <main class="auth-card">
     <img src="../img/logo.png" alt="Ensoar Pvt. Ltd." class="auth-logo">
@@ -76,7 +76,7 @@ if (!$me) {
     <p class="auth-help"><i class="fa fa-shield"></i> Your details and documents are encrypted and visible only to Ensoar HR.</p>
     <a class="auth-back" href="../"><i class="fa fa-arrow-left"></i> Back to website</a>
 </main>
-<script src="../admin/admin.js"></script>
+<script src="../admin/admin.js?v=2"></script>
 </body></html><?php
     exit;
 }
@@ -200,6 +200,12 @@ function input_for($key, $f, $value, $error)
                 . '<i class="fa fa-calendar" aria-hidden="true"></i></span>';
             break;
         case 'email': $in = '<input type="email"' . $attr . ' maxlength="120" value="' . h($value) . '" autocomplete="email">'; break;
+        case 'bank': // type to search: the browser shows matching banks from the list; any other bank can be typed
+            $in = '<span class="bank-field"><i class="fa fa-university" aria-hidden="true"></i><input type="text"' . $attr . ' list="bank-list" maxlength="120" autocomplete="off"'
+                . ' placeholder="Type to search, e.g. SBI, HDFC, Punjab..." value="' . h($value) . '"></span><datalist id="bank-list">';
+            foreach (emp_banks() as $b) $in .= '<option value="' . h($b) . '">';
+            $in .= '</datalist>';
+            break;
         case 'mobile': $in = '<input type="tel"' . $attr . ' maxlength="16" value="' . h($value) . '">'; break;
         default: $in = '<input type="text"' . $attr . ' maxlength="120" value="' . h($value) . '"' . (isset($hint[$f[1]]) ? $hint[$f[1]] : '') . '>';
     }
@@ -210,7 +216,7 @@ function input_for($key, $f, $value, $error)
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Personnel Information Form | Ensoar Pvt. Ltd.</title>
 <link rel="icon" type="image/png" href="../img/favicon.png"><link rel="stylesheet" href="../fonts/font-awesome/css/font-awesome.min.css">
-<link rel="stylesheet" href="../admin/admin.css"></head>
+<link rel="stylesheet" href="../admin/admin.css?v=2"></head>
 <body class="portal-body">
 <header class="portal-top">
     <div class="portal-wrap">
@@ -386,5 +392,5 @@ function input_for($key, $f, $value, $error)
 <?php endif; ?>
 <?php endif; ?>
 </main>
-<script src="../admin/admin.js"></script>
+<script src="../admin/admin.js?v=2"></script>
 </body></html>

@@ -27,6 +27,9 @@ function emp_sections()
             'mother_name' => array("Mother's Name", 'text', 1),
             'spouse_name' => array('Spouse Name (if applicable)', 'text', 0),
             'nationality' => array('Nationality', 'text', 1),
+            'category' => array('Category', 'select', 1, array('General', 'OBC', 'SC', 'ST', 'EWS')),
+            'pwd' => array('Person with Disability (PwD)', 'select', 1, array('No', 'Yes')),
+            'pwd_details' => array('Type & % of Disability (if PwD)', 'text', 0),
             'blood_group' => array('Blood Group', 'select', 0, array('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')),
             'id_mark' => array('Identification Mark (Visible)', 'text', 0),
         )),
@@ -52,7 +55,7 @@ function emp_sections()
             'driving_licence' => array('Driving Licence No. (if applicable)', 'text', 0),
         )),
         'D' => array('Bank Details', array(
-            'bank_name' => array('Bank Name', 'text', 1),
+            'bank_name' => array('Bank Name', 'bank', 1),
             'account_holder' => array('Account Holder Name', 'text', 1),
             'account_number' => array('Account Number', 'account', 1),
             'ifsc' => array('IFSC Code', 'ifsc', 1),
@@ -84,6 +87,31 @@ function emp_sections()
     );
 }
 
+/** Banks offered in the Bank Name search list (any other bank, e.g. a cooperative or gramin bank, can still be typed). */
+function emp_banks()
+{
+    return array(
+        // Public sector
+        'State Bank of India', 'Punjab National Bank', 'Bank of Baroda', 'Canara Bank', 'Union Bank of India', 'Bank of India',
+        'Indian Bank', 'Central Bank of India', 'Indian Overseas Bank', 'UCO Bank', 'Bank of Maharashtra', 'Punjab & Sind Bank',
+        // Private sector
+        'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra Bank', 'IndusInd Bank', 'Yes Bank', 'IDFC FIRST Bank', 'IDBI Bank',
+        'Federal Bank', 'Bandhan Bank', 'RBL Bank', 'South Indian Bank', 'Karur Vysya Bank', 'City Union Bank',
+        'Tamilnad Mercantile Bank', 'Karnataka Bank', 'DCB Bank', 'CSB Bank', 'Dhanlaxmi Bank', 'Jammu & Kashmir Bank', 'Nainital Bank',
+        // Small finance banks
+        'AU Small Finance Bank', 'Equitas Small Finance Bank', 'Ujjivan Small Finance Bank', 'Jana Small Finance Bank',
+        'Suryoday Small Finance Bank', 'ESAF Small Finance Bank', 'Utkarsh Small Finance Bank', 'Capital Small Finance Bank',
+        'Unity Small Finance Bank', 'Shivalik Small Finance Bank', 'North East Small Finance Bank',
+        // Payments banks
+        'Airtel Payments Bank', 'India Post Payments Bank', 'Paytm Payments Bank', 'Fino Payments Bank', 'Jio Payments Bank', 'NSDL Payments Bank',
+        // Foreign banks in India
+        'Standard Chartered Bank', 'HSBC Bank', 'DBS Bank India', 'Deutsche Bank', 'Barclays Bank', 'Citibank',
+        // Large regional rural / cooperative banks
+        'Saraswat Co-operative Bank', 'Cosmos Co-operative Bank', 'Prathama UP Gramin Bank', 'Baroda UP Bank', 'Aryavart Bank',
+        'Punjab Gramin Bank', 'Sarva Haryana Gramin Bank', 'Rajasthan Marudhara Gramin Bank', 'Dakshin Bihar Gramin Bank',
+    );
+}
+
 /** Section I checklist: type => array(label, required, hidden). Hidden types are kept by HR only (not in the checklist). */
 function emp_doc_types()
 {
@@ -98,6 +126,8 @@ function emp_doc_types()
         'uan' => array('UAN Details', 0),
         'esic' => array('ESIC Details', 0),
         'photo' => array('Passport Size Photograph', 1),
+        'caste_cert' => array('Caste / Category Certificate (SC / ST / OBC / EWS)', 0),
+        'pwd_cert' => array('Disability Certificate (if PwD)', 0),
         'pcc' => array('Police Clearance Certificate', 0),
     );
 }
@@ -143,6 +173,10 @@ function emp_validate($form, $strict)
             }
             if (!$ok) $errors[$key] = $f[0] . ' is not valid.';
         }
+    }
+    // PwD = Yes needs the type and percentage of disability
+    if ($strict && (isset($form['pwd']) ? $form['pwd'] : '') === 'Yes' && trim(isset($form['pwd_details']) ? $form['pwd_details'] : '') === '') {
+        $errors['pwd_details'] = 'Please write the type and % of disability.';
     }
     return $errors;
 }
@@ -742,7 +776,8 @@ function emp_import_labels()
         'PIN' => 'present_pin', 'PIN Code' => 'present_pin', 'Aadhar Number' => 'aadhaar', 'Aadhar No.' => 'aadhaar', 'Aadhaar No.' => 'aadhaar',
         'PAN No.' => 'pan', 'Emergency Contact Number' => 'ec_mobile', 'Emergency Contact Person' => 'ec_name',
         'Spouse Name and Date of Birth' => 'spouse_name', 'Spouse Name' => 'spouse_name', 'Account No.' => 'account_number',
-        'Place' => '@place',
+        'Place' => '@place', 'Caste Category' => 'category', 'Social Category' => 'category', 'PwD' => 'pwd',
+        'Person with Disability' => 'pwd', 'Physically Handicapped' => 'pwd', 'Type of Disability' => 'pwd_details',
     );
     foreach ($extra as $label => $key) $map[emp_norm($label)] = $key;
     // the paper form's own label for the emergency mobile is "Mobile Number" (section G)

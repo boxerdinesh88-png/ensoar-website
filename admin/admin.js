@@ -229,6 +229,15 @@
         if (target && target.tagName === "DETAILS") { target.open = true; target.scrollIntoView({ block: "start" }); }
     }
 
+    // Employee form: "Type & % of Disability" only when PwD is Yes.
+    var pwd = document.getElementById("f-pwd"), pwdDet = document.getElementById("f-pwd_details");
+    if (pwd && pwdDet) {
+        var pwdWrap = pwdDet.closest("label") || pwdDet.parentNode;
+        var syncPwd = function () { pwdWrap.hidden = pwd.value !== "Yes"; };
+        pwd.addEventListener("change", syncPwd);
+        syncPwd();
+    }
+
     // Fade out success notes.
     var note = document.querySelector(".content > .note-ok");
     if (note) setTimeout(function () { note.classList.add("is-hidden"); }, 4000);

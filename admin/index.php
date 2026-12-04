@@ -91,7 +91,7 @@ if (!$signed_in) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title><?= $setup ? 'Set up admin' : 'Admin sign in' ?> | Ensoar Pvt. Ltd.</title>
 <link rel="icon" type="image/png" href="../img/favicon.png"><link rel="stylesheet" href="../fonts/font-awesome/css/font-awesome.min.css">
-<link rel="stylesheet" href="admin.css"></head>
+<link rel="stylesheet" href="admin.css?v=2"></head>
 <body class="auth">
 <main class="auth-card">
     <img src="../img/logo.png" alt="Ensoar Pvt. Ltd." class="auth-logo">
@@ -110,7 +110,7 @@ if (!$signed_in) {
     </form>
     <a class="auth-back" href="../"><i class="fa fa-arrow-left"></i> Back to website</a>
 </main>
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body></html><?php
     exit;
 }
@@ -591,7 +591,7 @@ function action_button($action, $id, $label, $class, $confirm = '', $extra = '')
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title><?= h($views[$view][0]) ?> | Ensoar Admin</title>
 <link rel="icon" type="image/png" href="../img/favicon.png"><link rel="stylesheet" href="../fonts/font-awesome/css/font-awesome.min.css">
-<link rel="stylesheet" href="admin.css"></head>
+<link rel="stylesheet" href="admin.css?v=2"></head>
 <body>
 <div class="layout">
     <aside class="side" id="side">
@@ -1286,5 +1286,5 @@ function action_button($action, $id, $label, $class, $confirm = '', $extra = '')
         </div>
     </div>
 </div>
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body></html>
