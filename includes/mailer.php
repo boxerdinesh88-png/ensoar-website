@@ -103,40 +103,73 @@ function notify_lead(array $d): bool { // true = confirmation email went out
 
 /**
  * Welcome email with an employee's portal login: [plain text, HTML]. Used by admin → Employees → Create login.
+ * $required = documents everyone must upload, $extra = documents HR asked this person for, $note = HR's note to them.
  * Inline styles and tables only, so it looks right in Gmail, Outlook and phone mail apps.
  */
-function employee_login_mail(string $name, string $user, string $pass, string $url): array {
+function employee_login_mail(string $name, string $user, string $pass, string $url, array $required = [], array $extra = [], string $note = ''): array {
     $first = explode(' ', trim($name))[0] ?: $name;
+    $list = fn($items) => $items ? '- ' . implode("\n- ", $items) : '';
     $text = "Dear $first,\n\nWelcome to " . SITE_NAME . "! Your employee portal login is ready.\n\n"
           . "Portal: $url\nUsername: $user\nPassword: $pass\n\n"
-          . "Please sign in, fill your Personnel Information Form and upload your documents. "
-          . "Keep this password private.\n\nFor help, call " . PHONE . " or reply to this email.\n\nRegards,\nHR Team, " . SITE_NAME;
+          . "WHAT YOU NEED TO DO\n"
+          . "1. Sign in to the portal with the username and password above.\n"
+          . "2. Fill the Personnel Information Form: personal details, category, contact, Aadhaar & PAN, bank, education, experience and emergency contact.\n"
+          . "3. Upload these documents (clear photo or PDF):\n" . $list($required) . "\n"
+          . ($extra ? "\nAlso requested by HR for you:\n" . $list($extra) . "\n" : '')
+          . ($note !== '' ? "\nNote from HR: $note\n" : '')
+          . "4. Click Submit. HR will verify your details.\n\n"
+          . "Keep this password private. For help, call " . PHONE . " or reply to this email.\n\nRegards,\nHR Team, " . SITE_NAME;
+
     $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     $row = fn($label, $value, $mono = false) => '<tr><td style="padding:12px 16px;color:#5b6782;font-size:14px;border-bottom:1px solid #e4e9f2;width:120px">' . $label
         . '</td><td style="padding:12px 16px;font-size:15px;font-weight:700;color:#061a3d;border-bottom:1px solid #e4e9f2;' . ($mono ? 'font-family:Consolas,Menlo,monospace;letter-spacing:.5px' : '') . '">' . $e($value) . '</td></tr>';
+    $items = fn($list, $mark, $color) => implode('', array_map(fn($d) => '<tr><td style="padding:5px 0;vertical-align:top;width:22px;color:' . $color . ';font-weight:800">' . $mark
+        . '</td><td style="padding:5px 0;font-size:14px;color:#2b3550">' . $e($d) . '</td></tr>', $list));
+    $step = fn($n, $title, $body) => '<tr><td style="vertical-align:top;width:34px;padding:0 0 16px"><div style="width:26px;height:26px;border-radius:50%;background:#0b2e66;color:#fff;'
+        . 'font-weight:800;font-size:13px;text-align:center;line-height:26px">' . $n . '</div></td><td style="padding:2px 0 16px"><div style="font-size:15px;font-weight:700;color:#061a3d">'
+        . $title . '</div>' . ($body !== '' ? '<div style="margin-top:6px">' . $body . '</div>' : '') . '</td></tr>';
+
+    $docs = '<table role="presentation" cellpadding="0" cellspacing="0" width="100%">' . $items($required, '&#10003;', '#1aa364') . '</table>';
+    if ($extra || $note !== '') {
+        $docs .= '<div style="margin-top:12px;background:#fff6e5;border:1px solid #f8d9a0;border-left:4px solid #f5a524;border-radius:8px;padding:12px 14px">'
+            . '<div style="font-size:13px;font-weight:800;color:#9a5b00;text-transform:uppercase;letter-spacing:.5px">Also requested by HR for you</div>'
+            . ($extra ? '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:6px">' . $items($extra, '&#9733;', '#e08e0b') . '</table>' : '')
+            . ($note !== '' ? '<div style="margin-top:8px;font-size:14px;color:#2b3550"><b>Note from HR:</b> ' . $e($note) . '</div>' : '')
+            . '</div>';
+    }
     $html = '<!DOCTYPE html><html><body style="margin:0;background:#f5f7fb;font-family:Segoe UI,Arial,sans-serif">'
       . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fb;padding:28px 12px"><tr><td align="center">'
       . '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,102,.10)">'
       . '<tr><td style="background:#ffffff;padding:24px 28px;border-bottom:4px solid #f5a524"><img src="' . SITE_URL . '/img/logo.png" alt="' . $e(SITE_NAME) . '" height="40" style="display:block;height:40px"></td></tr>'
       . '<tr><td style="background:#0b2e66;padding:26px 28px;color:#fff"><div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#f5a524;font-weight:700">Employee Portal</div>'
       . '<div style="font-size:24px;font-weight:800;margin-top:6px">Welcome aboard, ' . $e($first) . '!</div>'
-      . '<div style="font-size:15px;color:#d6e0f3;margin-top:6px">Your login is ready. Use it to fill your personnel form and upload documents.</div></td></tr>'
-      . '<tr><td style="padding:26px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e4e9f2;border-radius:12px;border-collapse:separate;overflow:hidden">'
+      . '<div style="font-size:15px;color:#d6e0f3;margin-top:6px">Your login is ready. Please complete your joining formalities online.</div></td></tr>'
+      . '<tr><td style="padding:26px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e4e9f2;border-radius:12px;border-collapse:separate;overflow:hidden">'
       . $row('Portal', $url) . $row('Username', $user, true) . $row('Password', $pass, true) . '</table>'
-      . '<div style="text-align:center;margin:26px 0 8px"><a href="' . $e($url) . '" style="display:inline-block;background:#f5a524;color:#061a3d;text-decoration:none;font-weight:800;font-size:15px;padding:14px 30px;border-radius:999px">Open Employee Portal &rarr;</a></div>'
-      . '<p style="font-size:14px;color:#5b6782;line-height:1.6;margin:18px 0 0"><b style="color:#061a3d">Next steps:</b> sign in &rarr; fill the Personnel Information Form &rarr; upload Aadhaar, PAN, photo and other documents &rarr; submit for HR verification.</p>'
-      . '<p style="font-size:13px;color:#9a5b00;background:#fff6e5;border-left:3px solid #f5a524;padding:10px 12px;border-radius:6px;margin:18px 0 0">Keep this password private. Your details and documents are encrypted and visible only to Ensoar HR.</p></td></tr>'
+      . '<div style="text-align:center;margin:22px 0 4px"><a href="' . $e($url) . '" style="display:inline-block;background:#f5a524;color:#061a3d;text-decoration:none;font-weight:800;font-size:15px;padding:14px 30px;border-radius:999px">Open Employee Portal &rarr;</a></div></td></tr>'
+      . '<tr><td style="padding:20px 28px 8px"><div style="font-size:18px;font-weight:800;color:#061a3d;margin-bottom:14px">What you need to do</div>'
+      . '<table role="presentation" cellpadding="0" cellspacing="0" width="100%">'
+      . $step(1, 'Sign in', '<div style="font-size:14px;color:#5b6782">Use the username and password above.</div>')
+      . $step(2, 'Fill the Personnel Information Form', '<div style="font-size:14px;color:#5b6782">Personal details &amp; category, contact, Aadhaar &amp; PAN, bank, education, experience and emergency contact. You can save and continue later.</div>')
+      . $step(3, 'Upload your documents', '<div style="font-size:14px;color:#5b6782;margin-bottom:6px">Clear photo or PDF of each:</div>' . $docs)
+      . $step(4, 'Submit for verification', '<div style="font-size:14px;color:#5b6782">HR will check your details and documents.</div>')
+      . '</table></td></tr>'
+      . '<tr><td style="padding:0 28px 26px"><p style="font-size:13px;color:#9a5b00;background:#fff6e5;border-left:3px solid #f5a524;padding:10px 12px;border-radius:6px;margin:4px 0 0">Keep this password private. Your details and documents are encrypted and visible only to Ensoar HR. Need help? Call ' . $e(PHONE) . '.</p></td></tr>'
       . '<tr><td style="background:#f5f7fb;padding:18px 28px;font-size:12px;color:#8191b3;text-align:center">' . $e(SITE_NAME) . ' &middot; ' . $e(OFFICE_ADDR) . '<br>' . $e(PHONE) . ' &middot; ' . $e(EMAIL) . '</td></tr>'
       . '</table></td></tr></table></body></html>';
     return [$text, $html];
 }
 
-/** WhatsApp message with the same login details (for the admin's "Send on WhatsApp" button). */
-function employee_login_whatsapp(string $name, string $user, string $pass, string $url): string {
+/** WhatsApp message with the same login details and to-do list (for the admin's "Send on WhatsApp" button). */
+function employee_login_whatsapp(string $name, string $user, string $pass, string $url, array $required = [], array $extra = [], string $note = ''): string {
     $first = explode(' ', trim($name))[0] ?: $name;
-    return "*Welcome to " . SITE_NAME . "* \u{1F389}\nHi $first, your employee portal login is ready.\n\n"
+    $msg = "*Welcome to " . SITE_NAME . "* \u{1F389}\nHi $first, your employee portal login is ready.\n\n"
          . "\u{1F517} Portal: $url\n\u{1F464} Username: $user\n\u{1F511} Password: $pass\n\n"
-         . "Please sign in, fill your personnel form and upload your documents. Keep this password private.\n\n- HR Team, " . SITE_NAME;
+         . "*What you need to do:*\n1. Sign in to the portal\n2. Fill the Personnel Information Form\n3. Upload these documents:\n"
+         . implode("\n", array_map(fn($d) => "   \u{2705} $d", $required)) . "\n";
+    if ($extra) $msg .= "\n*Also requested by HR for you:*\n" . implode("\n", array_map(fn($d) => "   \u{2B50} $d", $extra)) . "\n";
+    if ($note !== '') $msg .= "\n\u{1F4DD} Note from HR: $note\n";
+    return $msg . "4. Click Submit for HR verification\n\nKeep this password private.\n- HR Team, " . SITE_NAME;
 }
 
 /** wa.me link: to the employee's number when given (10-digit Indian numbers get +91), otherwise WhatsApp asks whom to send to. */

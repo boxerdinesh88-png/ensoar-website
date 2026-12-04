@@ -378,12 +378,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($dupe) { $_SESSION['form'] = $new; go('employees', 'That username is already taken.', 'err'); }
             // Ensoar: email the login to the employee; the admin also gets a WhatsApp button (shown once, then forgotten)
             $portal = (is_https() ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/\\') . '/employee/';
+            // documents for the email/WhatsApp: the standard checklist, plus anything HR ticked for this person
+            $req_docs = array(); $extra_docs = array();
+            foreach (emp_doc_types() as $t => $dt) if (!empty($dt[1]) && empty($dt[2])) $req_docs[$t] = $dt[0];
+            foreach ($reqs as $r) if ($r['type'] === 'other' || !isset($req_docs[$r['type']])) $extra_docs[] = emp_request_label($r);
+            $req_note = $reqs ? $reqs[0]['note'] : field('req_note', 300);
+            $req_docs = array_values($req_docs);
             $mailed = '';
             if ($new['contact_email'] !== '') {
-                list($txt, $html) = employee_login_mail($new['name'], $new['username'], $pass, $portal);
+                list($txt, $html) = employee_login_mail($new['name'], $new['username'], $pass, $portal, $req_docs, $extra_docs, $req_note);
                 $mailed = send_mail($new['contact_email'], 'Your ' . SITE_NAME . ' employee portal login', $txt, EMAIL, null, $html) ? 'sent' : 'failed: ' . $SMTP_ERROR;
             }
-            $_SESSION['new_login'] = array($new['name'], $new['username'], $pass, $new['contact_email'], $new['contact_mobile'], $mailed, $portal);
+            $_SESSION['new_login'] = array($new['name'], $new['username'], $pass, $new['contact_email'], $new['contact_mobile'], $mailed, $portal, $req_docs, $extra_docs, $req_note);
             go('employees', 'Login created for ' . $new['name'] . ($reqs ? ', with ' . count($reqs) . ' document' . (count($reqs) > 1 ? 's' : '') . ' requested' : '') . '.');
 
         case 'emp_import':
@@ -1057,7 +1063,7 @@ function action_button($action, $id, $label, $class, $confirm = '', $extra = '')
             <?php if (!is_https() && !in_array($_SERVER['HTTP_HOST'], array('localhost', '127.0.0.1'), true) && strpos($_SERVER['HTTP_HOST'], 'localhost:') !== 0): ?>
             <div class="note note-err"><b>Turn on HTTPS.</b> Employee details are sensitive. Enable the free SSL certificate in your hosting control panel and open this site with https://</div>
             <?php endif; ?>
-            <?php $nl = isset($_SESSION['new_login']) && count($_SESSION['new_login']) === 7 ? $_SESSION['new_login'] : null; if ($nl) unset($_SESSION['new_login']); ?>
+            <?php $nl = isset($_SESSION['new_login']) && count($_SESSION['new_login']) === 10 ? $_SESSION['new_login'] : null; if ($nl) unset($_SESSION['new_login']); ?>
             <?php if ($nl): ?>
             <section class="card new-login">
                 <div class="card-head"><h2><i class="fa fa-key"></i> Login details for <?= h($nl[0]) ?></h2></div>
@@ -1069,8 +1075,8 @@ function action_button($action, $id, $label, $class, $confirm = '', $extra = '')
                 <?php if ($nl[5] === 'sent'): ?><div class="note note-ok"><i class="fa fa-check-circle"></i> Welcome email with these details sent to <b><?= h($nl[3]) ?></b>.</div>
                 <?php elseif ($nl[5] !== ''): ?><div class="note note-err"><i class="fa fa-exclamation-circle"></i> Email to <?= h($nl[3]) ?> could not be sent (<?= h(substr($nl[5], 8)) ?>). Use WhatsApp below.</div><?php endif; ?>
                 <div class="share-login">
-                    <a class="btn btn-whatsapp" href="<?= h(whatsapp_link($nl[4], employee_login_whatsapp($nl[0], $nl[1], $nl[2], $nl[6]))) ?>" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> Send on WhatsApp<?= $nl[4] !== '' ? ' to ' . h($nl[4]) : '' ?></a>
-                    <?php if ($nl[3] !== ''): ?><a class="btn btn-light" href="mailto:<?= h($nl[3]) ?>?subject=<?= rawurlencode('Your ' . SITE_NAME . ' employee portal login') ?>&amp;body=<?= rawurlencode(employee_login_mail($nl[0], $nl[1], $nl[2], $nl[6])[0]) ?>"><i class="fa fa-envelope-o"></i> Open in my email app</a><?php endif; ?>
+                    <a class="btn btn-whatsapp" href="<?= h(whatsapp_link($nl[4], employee_login_whatsapp($nl[0], $nl[1], $nl[2], $nl[6], $nl[7], $nl[8], $nl[9]))) ?>" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> Send on WhatsApp<?= $nl[4] !== '' ? ' to ' . h($nl[4]) : '' ?></a>
+                    <?php if ($nl[3] !== ''): ?><a class="btn btn-light" href="mailto:<?= h($nl[3]) ?>?subject=<?= rawurlencode('Your ' . SITE_NAME . ' employee portal login') ?>&amp;body=<?= rawurlencode(employee_login_mail($nl[0], $nl[1], $nl[2], $nl[6], $nl[7], $nl[8], $nl[9])[0]) ?>"><i class="fa fa-envelope-o"></i> Open in my email app</a><?php endif; ?>
                 </div>
                 <p class="hint">The password is not shown again (you can set a new one on their page).</p>
             </section>
