@@ -12,7 +12,7 @@ for d in ('css', 'js', 'img'):
     shutil.copytree(root / d, out / d)
 (out / '.nojekyll').touch()
 
-pages = ['index', 'about', 'services', 'emi-calculator', 'eligibility', 'partner', 'faq', 'contact']
+pages = ['index', 'about', 'services', 'emi-calculator', 'eligibility', 'partner', 'faq', 'contact', 'blog', 'careers']
 phone = re.search(r"PHONE_RAW\s*=\s*'(\d+)'", (root / 'includes/config.php').read_text(encoding='utf-8')).group(1)
 for p in pages:
     html = subprocess.run([php, f'{p}.php'], cwd=root, capture_output=True, check=True).stdout.decode('utf-8')

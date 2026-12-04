@@ -1,3 +1,6 @@
-data/*.csv
-data/*.json
+# never commit secrets or live data
 includes/secrets.php
+data/*
+!data/.htaccess
+!data/index.php
+uploads/blog/*

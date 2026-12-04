@@ -67,6 +67,14 @@
   }));
   addEventListener('pageshow', () => $$('button.loading').forEach(b => { b.classList.remove('loading'); b.disabled = false; b.innerHTML = b.dataset.label; }));
 
+  // careers: show the chosen CV's name; blog: copy-link button
+  $$('.file-drop input[type=file]').forEach(i => i.addEventListener('change', () => {
+    const n = $('.file-name', i.closest('.file-drop')); if (i.files[0]) n.textContent = i.files[0].name;
+  }));
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = 'Link copied ✓'; setTimeout(() => b.textContent = 'Copy link', 2000); });
+  }));
+
   // preselect loan type from ?loan= (links on the Loans page)
   const want = new URLSearchParams(location.search).get('loan');
   if (want) $$('select[name=loan] option').forEach(o => { if (o.text === want) o.selected = true; });

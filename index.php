@@ -133,4 +133,18 @@ require 'includes/form.php';
     </div>
   </div>
 </section>
+<?php
+require_once 'includes/blog.php';
+$latest = array_slice(array_values(array_filter(store('posts'), fn($p) => !empty($p['published']))), 0, 3);
+if ($latest): ?>
+<section>
+  <div class="wrap">
+    <div class="home-blog-head reveal">
+      <div class="sec-head"><span class="eyebrow">From our blog</span><h2>Car loan tips &amp; updates</h2></div>
+      <a href="blog.php" class="btn btn-outline">View all articles <?= icon('arrow') ?></a>
+    </div>
+    <div class="blog-grid" data-stagger><?php foreach ($latest as $p) echo blog_card($p); ?></div>
+  </div>
+</section>
+<?php endif; ?>
 <?php require 'includes/footer.php'; ?>

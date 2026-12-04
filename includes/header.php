@@ -3,18 +3,20 @@ require_once __DIR__ . '/config.php';
 $page  = $page  ?? 'home';
 $title = $title ?? SITE_NAME;
 $desc  = $desc  ?? 'Ensoar Pvt. Ltd. — trusted auto finance DSA in Delhi NCR for new car, used car, commercial vehicle and two-wheeler loans from leading banks & NBFCs.';
+// Home is the logo; Careers and Employee login sit in the top bar to keep the menu on one line.
 $nav = [
-    'home' => ['./', 'Home'],
     'about' => ['about.php', 'About'],
     'services' => ['services.php', 'Loans'],
     'emi' => ['emi-calculator.php', 'EMI Calculator'],
     'eligibility' => ['eligibility.php', 'Eligibility'],
     'partner' => ['partner.php', 'Partner With Us'],
+    'blog' => ['blog.php', 'Blog'],
     'faq' => ['faq.php', 'FAQ'],
     'contact' => ['contact.php', 'Contact'],
 ];
 // One canonical address per page on https://ensoar.in (also stops ensoar.gt.tc / www / index.php being indexed as duplicates).
-$canonical = SITE_URL . '/' . ($page === 'home' ? '' : ($nav[$page][0] ?? basename($_SERVER['SCRIPT_NAME'] ?? '')));
+$canonical = $canonical ?? SITE_URL . '/' . ($page === 'home' ? '' : ($nav[$page][0] ?? basename($_SERVER['SCRIPT_NAME'] ?? '')));
+$og_image = ($og_image ?? '') !== '' ? $og_image : SITE_URL . '/img/logo.png';
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,8 +30,8 @@ $canonical = SITE_URL . '/' . ($page === 'home' ? '' : ($nav[$page][0] ?? basena
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
-<meta property="og:image" content="<?= SITE_URL ?>/img/logo.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="<?= e($og_image) ?>">
+<meta name="twitter:card" content="<?= $page === 'blog' && isset($post) ? 'summary_large_image' : 'summary' ?>">
 <?php if ($page === 'home'): ?>
 <script type="application/ld+json"><?= json_encode([
     '@context' => 'https://schema.org',
@@ -53,7 +55,7 @@ $canonical = SITE_URL . '/' . ($page === 'home' ? '' : ($nav[$page][0] ?? basena
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body class="page-<?= e($page) ?>">
 <div class="topbar">
@@ -62,6 +64,8 @@ $canonical = SITE_URL . '/' . ($page === 'home' ? '' : ($nav[$page][0] ?? basena
     <span class="tb-right">
       <a href="tel:+<?= PHONE_RAW ?>"><?= icon('phone') ?> <?= PHONE ?></a>
       <a href="mailto:<?= EMAIL ?>"><?= icon('mail') ?> <?= EMAIL ?></a>
+      <a href="careers.php"<?= $page === 'careers' ? ' aria-current="page"' : '' ?>><?= icon('users') ?> Careers</a>
+      <a href="employee/"><?= icon('shield') ?> Employee Login</a>
     </span>
   </div>
 </div>

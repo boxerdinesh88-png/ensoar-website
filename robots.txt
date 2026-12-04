@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 Disallow: /admin.php
+Disallow: /employee/
 Disallow: /submit.php
 
 Sitemap: https://ensoar.in/sitemap.xml

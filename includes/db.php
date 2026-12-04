@@ -64,3 +64,53 @@ function load_leads(int $limit = 1000): array {
     usort($rows, fn($a, $b) => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
     return array_slice($rows, 0, $limit);
 }
+
+// ---------- Leads in the admin (admin/index.php shows them in its "messages" section) ----------
+// Status (new / replied) and hidden file rows live in data/lead_status.json (store() from includes/store.php),
+// because leads themselves stay in MySQL (or the CSV fallback).
+
+/** Stable id: "db-<id>" for database rows, "f-<hash>" for CSV fallback rows. */
+function lead_key(array $r): string {
+    return ($r['id'] ?? 'file') !== 'file' ? 'db-' . (int)$r['id']
+        : 'f-' . substr(sha1(($r['created_at'] ?? '') . '|' . ($r['phone'] ?? '') . '|' . ($r['name'] ?? '')), 0, 16);
+}
+
+/** Leads shaped like the admin's contact messages: id, name, email, phone, subject, message, created, status. */
+function lead_rows(): array {
+    $status = store('lead_status');
+    $out = [];
+    foreach (load_leads(2000) as $r) {
+        $key = lead_key($r);
+        if (($status[$key] ?? '') === 'deleted') continue;
+        $partner = ($r['kind'] ?? '') === 'Partner';
+        $details = [];
+        if (($r['amount'] ?? '') !== '') $details[] = 'Amount: ₹' . ltrim($r['amount'], "'");
+        if (!$partner && ($r['income'] ?? '') !== '') $details[] = 'Income: ' . $r['income'];
+        if (($r['message'] ?? '') !== '') $details[] = ltrim($r['message'], "'");
+        $out[] = [
+            'id' => $key,
+            'name' => ltrim($r['name'] ?? '', "'"),
+            'email' => $r['email'] ?? '',
+            'phone' => ltrim($r['phone'] ?? '', "'"),
+            'subject' => ($partner ? 'Partner: ' : 'Loan: ') . ($r['loan'] ?? '') . (($r['city'] ?? '') !== '' ? ' · ' . $r['city'] : ''),
+            'message' => $details ? implode("\n", $details) : '—',
+            'created' => strtotime($r['created_at'] ?? 'now') ?: time(),
+            'status' => in_array($status[$key] ?? '', ['new', 'replied'], true) ? $status[$key] : 'new',
+        ];
+    }
+    return $out;
+}
+
+function lead_set_status(string $key, string $value): void {
+    store('lead_status', function ($d) use ($key, $value) { $d[$key] = $value; return $d; });
+}
+
+/** Database rows are deleted for real; CSV fallback rows are hidden (the CSV is kept as a backup). */
+function lead_delete(string $key): void {
+    if (preg_match('/^db-(\d+)$/', $key, $m) && ($pdo = db())) {
+        $pdo->prepare('DELETE FROM `leads` WHERE id = ?')->execute([(int)$m[1]]);
+        store('lead_status', function ($d) use ($key) { unset($d[$key]); return $d; });
+        return;
+    }
+    lead_set_status($key, 'deleted');
+}
