@@ -6,6 +6,8 @@ require dirname(__DIR__) . '/includes/employees.php';
 require dirname(__DIR__) . '/includes/admins.php';
 require dirname(__DIR__) . '/includes/db.php';     // Ensoar config, secrets, loan/partner leads
 require dirname(__DIR__) . '/includes/mailer.php'; // Settings: test the email password
+require_once dirname(__DIR__) . '/includes/birthdays.php';
+birthday_maybe_run(); // automatic employee birthday wishes, once an hour at most
 secure_session_start('en_admin');
 
 const IDLE_LIMIT = 1800; // sign out after 30 minutes without activity

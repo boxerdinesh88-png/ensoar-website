@@ -64,3 +64,4 @@
 <script src="js/main.js?v=9" defer></script>
 </body>
 </html>
+<?php require_once __DIR__ . '/birthdays.php'; birthday_maybe_run(); // automatic employee birthday wishes (see includes/birthdays.php) ?>

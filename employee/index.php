@@ -2,6 +2,8 @@
 // Employee portal: sign in with the login HR created, fill the master form, upload documents, submit.
 require dirname(__DIR__) . '/includes/session.php';
 require dirname(__DIR__) . '/includes/employees.php';
+require_once dirname(__DIR__) . '/includes/birthdays.php';
+birthday_maybe_run(); // automatic employee birthday wishes, once an hour at most
 secure_session_start('en_emp');
 
 const EMP_IDLE = 3600; // a long form: allow an hour without activity
